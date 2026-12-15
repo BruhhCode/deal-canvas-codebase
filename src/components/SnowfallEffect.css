@@ -1,57 +1,5 @@
-/* Decorative Christmas-theme overlay (see SnowfallEffect.tsx): soft layered
-   snowfall, a twinkling string of lights along the top, and a frosted glow
-   along the bottom. Everything is pointer-events: none. */
-
-/* ---------- Snow ---------- */
-.dc-xmas-snow {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Outer span falls; inner span sways side to side — two separate transforms
-   so the motion isn't a straight diagonal line. */
-.dc-xmas-flake {
-  position: absolute;
-  top: -4%;
-  left: var(--dc-x);
-  width: var(--dc-size);
-  height: var(--dc-size);
-  opacity: var(--dc-opacity);
-  animation: dc-xmas-fall var(--dc-duration) linear var(--dc-delay) infinite;
-  will-change: transform;
-}
-.dc-xmas-flake > span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  /* White core fading to a faint cool-blue halo — visible on cream and on
-     dark backgrounds alike, with no dark outline (that read as dirty). */
-  background: radial-gradient(circle, white 0%, white 40%, oklch(0.93 0.03 235 / 0.65) 70%, transparent 100%);
-  box-shadow: 0 0 calc(var(--dc-size) * 0.9) oklch(0.85 0.06 235 / 0.55);
-  filter: blur(var(--dc-blur));
-  animation: dc-xmas-sway var(--dc-sway-duration) ease-in-out infinite alternate;
-}
-
-@keyframes dc-xmas-fall {
-  from {
-    transform: translateY(-6vh);
-  }
-  to {
-    transform: translateY(108vh);
-  }
-}
-@keyframes dc-xmas-sway {
-  from {
-    transform: translateX(calc(var(--dc-sway) * -0.5));
-  }
-  to {
-    transform: translateX(calc(var(--dc-sway) * 0.5));
-  }
-}
+/* Decorative Christmas-theme overlay (see SnowfallEffect.tsx): a twinkling
+   string of lights along the top and a frosted glow along the bottom. Everything is pointer-events: none. */
 
 /* ---------- String of lights ---------- */
 .dc-xmas-lights {
@@ -120,12 +68,9 @@
     linear-gradient(to top, oklch(0.97 0.015 235 / 0.7), transparent);
 }
 
-/* Respect the OS-level motion preference: no falling, swaying or twinkling.
-   The static garland and frost stay (they never animate). */
+/* Respect the OS-level motion preference: no twinkling. The static garland
+   and frost stay (they never animate). */
 @media (prefers-reduced-motion: reduce) {
-  .dc-xmas-snow {
-    display: none;
-  }
   .dc-xmas-lights__bulb {
     animation: none;
   }

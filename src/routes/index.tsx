@@ -148,7 +148,7 @@ const HERO_COPY: Record<ThemeKey, { eyebrowPrefix: string; titleLine1: string; t
       subtitle: "Discover fashion, beauty and lifestyle products from your favourite stores — all in one place.",
     },
     christmas: {
-      eyebrowPrefix: "🎄 Holiday Edition · ",
+      eyebrowPrefix: "❄ Holiday Edition · ",
       titleLine1: "Deck the Halls,",
       titleLine2: "Not Your Wallet.",
       subtitle: "Festive finds and holiday markdowns across your favourite stores — all in one place.",

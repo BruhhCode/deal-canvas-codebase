@@ -196,11 +196,15 @@
  * decoration.
  */
 [data-theme="christmas"] {
-  --clay: oklch(0.48 0.19 25);
+  /* Deep cranberry + pine instead of pure red/green: darker and slightly
+     desaturated, so it reads as "festive and premium" rather than the
+     saturated candy-cane look, while keeping >4.5:1 contrast with the
+     near-white foreground tokens. */
+  --clay: oklch(0.42 0.14 18);
   --clay-foreground: oklch(0.98 0.005 85);
-  --sage: oklch(0.38 0.09 150);
+  --sage: oklch(0.34 0.06 160);
   --sage-foreground: oklch(0.98 0.005 85);
-  --ring: oklch(0.48 0.19 25);
+  --ring: oklch(0.7 0.12 85); /* warm gold focus ring */
 }
 
 [data-theme="halloween"] {

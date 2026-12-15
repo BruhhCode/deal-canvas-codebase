@@ -1,88 +1,96 @@
 import { useMemo } from "react";
 import "./SnowfallEffect.css";
 
-const PARTICLE_COUNT = 26;
-// Roughly 1 in 7 particles is a falling gift instead of a snowflake.
-const GIFT_EVERY = 7;
+// Three depth layers: far flakes are small, faint, slow and soft; near
+// flakes are larger, brighter and faster. That parallax is what makes the
+// snow read as "falling through a space" instead of random dots.
+const LAYERS = [
+  { count: 22, size: [2, 3.5], opacity: [0.35, 0.55], duration: [16, 24], blur: 0.5 },
+  { count: 14, size: [3.5, 5.5], opacity: [0.5, 0.75], duration: [11, 17], blur: 0.3 },
+  { count: 6, size: [6, 9], opacity: [0.55, 0.8], duration: [8, 12], blur: 1.4 },
+] as const;
 
-type Particle = {
-  key: number;
-  kind: "flake" | "gift";
-  style: React.CSSProperties;
-};
+// Muted, slightly desaturated festive bulb colors (warm gold, cranberry,
+// pine, ice blue) — saturated primary colors look cheap against this site's
+// cream/ink palette.
+const BULB_COLORS = [
+  "oklch(0.82 0.14 85)", // gold
+  "oklch(0.58 0.2 22)", // cranberry
+  "oklch(0.7 0.13 155)", // pine/mint
+  "oklch(0.8 0.08 235)", // ice blue
+];
+const TILE_COUNT = 28; // 28 × 96px covers screens up to ~2700px wide
+
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+type Flake = { key: string; style: React.CSSProperties };
 
 // Built once per mount (this component only ever mounts while the
 // Christmas theme is active) rather than re-randomized on every render.
-function buildParticles(): Particle[] {
-  return Array.from({ length: PARTICLE_COUNT }, (_, i) => {
-    const isGift = i % GIFT_EVERY === GIFT_EVERY - 1;
-    const duration = (isGift ? 11 : 8) + Math.random() * 10; // gifts fall a little slower
-    const delay = Math.random() * -18; // negative = already mid-fall on mount
-    const size = isGift ? 1.1 + Math.random() * 0.6 : 0.5 + Math.random() * 0.9; // rem
-    const drift = `${(Math.random() - 0.5) * 120}px`;
-    return {
-      key: i,
-      kind: isGift ? "gift" : "flake",
+function buildFlakes(): Flake[] {
+  return LAYERS.flatMap((layer, li) =>
+    Array.from({ length: layer.count }, (_, i) => ({
+      key: `${li}-${i}`,
       style: {
-        "--dc-snow-x": `${Math.random() * 100}%`,
-        "--dc-snow-size": `${size}rem`,
-        "--dc-snow-opacity": isGift ? 0.85 : 0.5 + Math.random() * 0.4,
-        "--dc-snow-duration": `${duration}s`,
-        "--dc-snow-delay": `${delay}s`,
-        "--dc-snow-drift": drift,
+        "--dc-x": `${rand(0, 100)}%`,
+        "--dc-size": `${rand(layer.size[0], layer.size[1])}px`,
+        "--dc-opacity": rand(layer.opacity[0], layer.opacity[1]),
+        "--dc-duration": `${rand(layer.duration[0], layer.duration[1])}s`,
+        "--dc-delay": `${rand(-24, 0)}s`, // negative = already mid-fall on mount
+        "--dc-sway": `${rand(14, 46)}px`,
+        "--dc-sway-duration": `${rand(3.5, 6.5)}s`,
+        "--dc-blur": `${layer.blur}px`,
       } as React.CSSProperties,
-    };
-  });
+    })),
+  );
 }
 
-// Static gifts resting on the snow ground — fixed x-positions (not
-// randomized) so they sit in the same deliberate spots every load.
-const GROUND_GIFTS = [
-  { left: "8%", rotate: "-8deg" },
-  { left: "47%", rotate: "6deg" },
-  { left: "88%", rotate: "-4deg" },
-];
-
 /**
- * Purely decorative Christmas overlay: falling snow + falling gifts, plus a
- * static "snow lying on the ground" strip along the bottom of the viewport
- * with a couple of gifts resting on it. Never intercepts clicks
- * (pointer-events: none throughout) and the falling layer is hidden outright
- * under prefers-reduced-motion (the static ground stays, since it doesn't
- * animate). Only ever rendered while the Christmas theme is active (see
- * useActiveTheme() in lib/site-theme.ts), and lazy-loaded from there so no
- * one outside that theme pays for it.
+ * Purely decorative Christmas overlay:
+ *  - soft, three-layer snowfall (no emoji, no hard outlines)
+ *  - a string of twinkling lights draped along the top edge of the viewport
+ *  - a gentle frosted glow along the bottom edge
+ * Never intercepts clicks (pointer-events: none throughout). Falling snow and
+ * the twinkle are disabled under prefers-reduced-motion; the static garland
+ * and frost stay. Only rendered while the Christmas theme is active (see
+ * useActiveTheme() in lib/site-theme.ts) and lazy-loaded from there so no one
+ * outside that theme pays for it.
  */
 export function SnowfallEffect() {
-  const particles = useMemo(buildParticles, []);
+  const flakes = useMemo(buildFlakes, []);
 
   return (
     <>
-      <div className="dc-snowfall" aria-hidden="true">
-        {particles.map((p) =>
-          p.kind === "gift" ? (
-            <span key={p.key} className="dc-snowfall__gift" style={p.style}>
-              🎁
-            </span>
-          ) : (
-            <span key={p.key} className="dc-snowfall__flake" style={p.style} />
-          ),
-        )}
+      <div className="dc-xmas-snow" aria-hidden="true">
+        {flakes.map((f) => (
+          <span key={f.key} className="dc-xmas-flake" style={f.style}>
+            <span />
+          </span>
+        ))}
       </div>
 
-      <div className="dc-snowground" aria-hidden="true" />
-      <div className="dc-snowground__corner dc-snowground__corner--left" aria-hidden="true" />
-      <div className="dc-snowground__corner dc-snowground__corner--right" aria-hidden="true" />
-      {GROUND_GIFTS.map((g, i) => (
-        <span
-          key={i}
-          className="dc-snowground__gift"
-          aria-hidden="true"
-          style={{ left: g.left, transform: `rotate(${g.rotate})` }}
-        >
-          🎁
-        </span>
-      ))}
+      <div className="dc-xmas-lights" aria-hidden="true">
+        {Array.from({ length: TILE_COUNT }, (_, i) => (
+          <svg key={i} className="dc-xmas-lights__tile" viewBox="0 0 96 30" width="96" height="30">
+            <path className="dc-xmas-lights__wire" d="M0 2 Q 48 16 96 2" fill="none" />
+            {[0.28, 0.72].map((t, j) => {
+              // Point on the quadratic curve at parameter t, so each bulb
+              // hangs exactly on the wire.
+              const x = 96 * t;
+              const y = (1 - t) * (1 - t) * 2 + 2 * (1 - t) * t * 16 + t * t * 2;
+              const color = BULB_COLORS[(i * 2 + j) % BULB_COLORS.length];
+              return (
+                <g key={j} className="dc-xmas-lights__bulb" style={{ animationDelay: `${((i * 2 + j) % 7) * -0.45}s` }}>
+                  <rect x={x - 1.6} y={y} width="3.2" height="3" rx="0.8" className="dc-xmas-lights__cap" />
+                  <ellipse cx={x} cy={y + 7} rx="3.4" ry="4.6" fill={color} />
+                </g>
+              );
+            })}
+          </svg>
+        ))}
+      </div>
+
+      <div className="dc-xmas-frost" aria-hidden="true" />
     </>
   );
 }

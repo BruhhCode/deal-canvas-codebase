@@ -9,6 +9,8 @@ export interface BlogPost {
   published: string;
   author: string;
   image: string;
+  /** Optional mid-article image; the post page shows a placeholder when absent. */
+  secondImage?: string;
   body: string[];
 }
 
@@ -25,6 +27,8 @@ type BlogPostRow = {
   read_time: string;
   author: string;
   image_url: string;
+  // Added later; null/undefined until the column exists and a post sets it.
+  image_url_2?: string | null;
   body: string;
   status: "DRAFT" | "PUBLISHED";
   published_at: string;
@@ -40,6 +44,7 @@ function rowToPost(row: BlogPostRow): BlogPost {
     published: row.published_at.slice(0, 10),
     author: row.author,
     image: row.image_url,
+    ...(row.image_url_2 ? { secondImage: row.image_url_2 } : {}),
     // Plain text, paragraphs separated by a blank line — same convention
     // the admin panel's PageForm uses for pages.content.
     body: row.body

@@ -85,6 +85,28 @@ function BlogPostPage() {
             ))}
           </div>
 
+          {/* Mid-article image; falls back to a placeholder until the post has a second image. */}
+          <figure className="my-8">
+            {post.secondImage ? (
+              <img
+                src={post.secondImage}
+                alt={`${post.title} – supporting image`}
+                loading="lazy"
+                width={900}
+                height={900}
+                className="aspect-[16/9] w-full rounded-lg object-cover"
+              />
+            ) : (
+              <div
+                role="img"
+                aria-label={`${post.title} – supporting image`}
+                className="flex aspect-[16/9] w-full items-center justify-center rounded-lg border border-dashed bg-muted text-sm text-muted-foreground"
+              >
+                Image placeholder
+              </div>
+            )}
+          </figure>
+
           {/* In-article ad, between the first and second half of the body. */}
           <AdSlot variant="banner" className="my-8" />
 

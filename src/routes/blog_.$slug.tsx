@@ -85,6 +85,17 @@ function BlogPostPage() {
             ))}
           </div>
 
+          {/* Second image placeholder, mid-article. Swap the div for an <img> once a second image is available. */}
+          <figure className="my-8">
+            <div
+              role="img"
+              aria-label={`${post.title} – supporting image`}
+              className="flex aspect-[16/9] w-full items-center justify-center rounded-lg border border-dashed bg-muted text-sm text-muted-foreground"
+            >
+              Image placeholder
+            </div>
+          </figure>
+
           {/* In-article ad, between the first and second half of the body. */}
           <AdSlot variant="banner" className="my-8" />
 

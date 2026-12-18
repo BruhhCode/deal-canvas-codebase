@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Breadcrumbs, breadcrumbJsonLd } from "@/components/Breadcrumbs";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Newsletter } from "@/components/Newsletter";
+import { BlogBody } from "@/components/BlogBody";
 import { AdSlot } from "@/components/AdSlot";
 import { fetchPublishedBlogPosts } from "@/data/blog";
 import { absoluteUrl } from "@/lib/site";
@@ -83,9 +84,7 @@ function BlogPostPage() {
           <AdSlot variant="banner" className="mt-8" />
 
           <div className="mt-8 space-y-5 text-base leading-relaxed">
-            {post.body.slice(0, midpoint).map((p) => (
-              <p key={p.slice(0, 24)}>{p}</p>
-            ))}
+            <BlogBody blocks={post.body.slice(0, midpoint)} />
           </div>
 
           {/* Mid-article image; falls back to a placeholder until the post has a second image. */}
@@ -111,9 +110,7 @@ function BlogPostPage() {
           </figure>
 
           <div className="space-y-5 text-base leading-relaxed">
-            {post.body.slice(midpoint).map((p) => (
-              <p key={p.slice(0, 24)}>{p}</p>
-            ))}
+            <BlogBody blocks={post.body.slice(midpoint)} />
           </div>
         </article>
 

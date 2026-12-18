@@ -79,6 +79,9 @@ function BlogPostPage() {
             height={900}
             className="mt-8 aspect-[16/9] w-full rounded-lg object-cover"
           />
+          {/* In-article ad, directly under the cover image. */}
+          <AdSlot variant="banner" className="mt-8" />
+
           <div className="mt-8 space-y-5 text-base leading-relaxed">
             {post.body.slice(0, midpoint).map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
@@ -106,9 +109,6 @@ function BlogPostPage() {
               </div>
             )}
           </figure>
-
-          {/* In-article ad, between the first and second half of the body. */}
-          <AdSlot variant="banner" className="my-8" />
 
           <div className="space-y-5 text-base leading-relaxed">
             {post.body.slice(midpoint).map((p) => (

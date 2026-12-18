@@ -85,15 +85,26 @@ function BlogPostPage() {
             ))}
           </div>
 
-          {/* Second image placeholder, mid-article. Swap the div for an <img> once a second image is available. */}
+          {/* Mid-article image; falls back to a placeholder until the post has a second image. */}
           <figure className="my-8">
-            <div
-              role="img"
-              aria-label={`${post.title} – supporting image`}
-              className="flex aspect-[16/9] w-full items-center justify-center rounded-lg border border-dashed bg-muted text-sm text-muted-foreground"
-            >
-              Image placeholder
-            </div>
+            {post.secondImage ? (
+              <img
+                src={post.secondImage}
+                alt={`${post.title} – supporting image`}
+                loading="lazy"
+                width={900}
+                height={900}
+                className="aspect-[16/9] w-full rounded-lg object-cover"
+              />
+            ) : (
+              <div
+                role="img"
+                aria-label={`${post.title} – supporting image`}
+                className="flex aspect-[16/9] w-full items-center justify-center rounded-lg border border-dashed bg-muted text-sm text-muted-foreground"
+              >
+                Image placeholder
+              </div>
+            )}
           </figure>
 
           {/* In-article ad, between the first and second half of the body. */}
